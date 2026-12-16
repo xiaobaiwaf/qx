@@ -13,7 +13,6 @@ DOMAIN-SUFFIX,google.dev
 DOMAIN-SUFFIX,gemini.google.com
 DOMAIN-SUFFIX,aistudio.google.com
 DOMAIN-SUFFIX,makersuite.google.com
-DOMAIN-SUFFIX,ai.google.dev
 DOMAIN-SUFFIX,notebooklm.google.com
 DOMAIN-SUFFIX,jules.google.com
 DOMAIN-SUFFIX,opal.google.com
@@ -29,7 +28,6 @@ DOMAIN-SUFFIX,aicode.googleapis.com
 DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com
 
 # Google Play 与基础服务优先例外（防国内规则误分流）
-DOMAIN-SUFFIX,services.googleapis.cn
 DOMAIN-SUFFIX,googleapis.cn
 DOMAIN-SUFFIX,gstatic.cn
 DOMAIN,play.google.com
@@ -39,10 +37,6 @@ DOMAIN,android.clients.google.com
 DOMAIN,android.apis.google.com
 DOMAIN,dl.google.com
 DOMAIN,dl-ssl.google.com
-DOMAIN,redirector.gvt1.com
-DOMAIN,redirector.gcpcdn.gvt1.com
-DOMAIN,redirector.offline-maps.gvt1.com
-DOMAIN,redirector.snap.gvt1.com
 DOMAIN,play-lh.googleusercontent.com
 DOMAIN,play-lh.ggpht.com
 DOMAIN-SUFFIX,gvt1.com
@@ -63,17 +57,14 @@ IP-CIDR,72.14.192.0/18,no-resolve
 IP-CIDR,74.125.0.0/16,no-resolve
 IP-CIDR,108.177.0.0/17,no-resolve
 IP-CIDR,142.250.0.0/15,no-resolve
-IP-CIDR,172.110.32.0/21,no-resolve
 IP-CIDR,172.217.0.0/16,no-resolve
 IP-CIDR,173.194.0.0/16,no-resolve
 IP-CIDR,209.85.128.0/17,no-resolve
 IP-CIDR,216.58.192.0/19,no-resolve
-IP-CIDR,216.73.80.0/20,no-resolve
 IP-CIDR,216.239.32.0/19,no-resolve
 IP-CIDR6,2001:4860::/32,no-resolve
 IP-CIDR6,2404:6800::/32,no-resolve
 IP-CIDR6,2607:f8b0::/32,no-resolve
-IP-CIDR6,2620:120:e000::/40,no-resolve
 IP-CIDR6,2800:3f0::/32,no-resolve
 IP-CIDR6,2a00:1450::/32,no-resolve
 IP-CIDR6,2c0f:fb50::/32,no-resolve

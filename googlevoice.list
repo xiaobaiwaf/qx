@@ -1,5 +1,4 @@
 # Google Voice 语音与信令域名
 DOMAIN,voice.google.com
-DOMAIN-SUFFIX,voice.telephony.goog
 DOMAIN-SUFFIX,telephony.goog
 DOMAIN,lens.l.google.com
