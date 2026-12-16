@@ -1,3 +1,4 @@
+# 自用 Emby 影视服域名
 DOMAIN-SUFFIX,emby.610114.xyz
 DOMAIN-SUFFIX,mp.610114.xyz
 DOMAIN-SUFFIX,qb.610114.xyz
@@ -9,6 +10,10 @@ DOMAIN-SUFFIX,cf.jmsooo.com
 DOMAIN-SUFFIX,bili.bili.rip
 DOMAIN-SUFFIX,media.nijigem.by
 DOMAIN-SUFFIX,embyplus.org
+DOMAIN-SUFFIX,emby.men
+DOMAIN-SUFFIX,cherrytv.one
+DOMAIN,embygo.hxdemby.com
+DOMAIN,tv.ash.yt
 DOMAIN-KEYWORD,pilipiliultra
 DOMAIN-KEYWORD,emby
 DOMAIN-KEYWORD,misakaf
