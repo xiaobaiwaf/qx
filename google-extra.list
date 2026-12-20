@@ -98,3 +98,8 @@ IP-CIDR6,2607:f8b0::/32,no-resolve
 IP-CIDR6,2800:3f0::/32,no-resolve
 IP-CIDR6,2a00:1450::/32,no-resolve
 IP-CIDR6,2c0f:fb50::/32,no-resolve
+
+# 每日同步补充（Google / Gemini 上游新增）
+DOMAIN-SUFFIX,app-ads-services.com
+DOMAIN-SUFFIX,app-analytics-services-att.com
+DOMAIN-SUFFIX,doubleclick.ne.jp

@@ -21,7 +21,6 @@ DOMAIN-SUFFIX,sciencenet.cn
 DOMAIN-SUFFIX,x-mol.com
 
 # 文献检索、引文、DOI 与预印本
-DOMAIN,scholar.google.com
 DOMAIN-SUFFIX,arxiv.org
 DOMAIN-SUFFIX,biorxiv.org
 DOMAIN-SUFFIX,clarivate.cn
