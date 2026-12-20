@@ -8,7 +8,16 @@ DOMAIN-SUFFIX,xinstall.top
 DOMAIN-SUFFIX,huazhu.com
 DOMAIN-SUFFIX,weatheroffer.com
 DOMAIN-SUFFIX,steamserver.net
-DOMAIN-KEYWORD,byd
+DOMAIN-SUFFIX,byd.com
+DOMAIN-SUFFIX,byd.auto
+DOMAIN-SUFFIX,bydauto.com
+DOMAIN-SUFFIX,bydglobal.com
+DOMAIN-SUFFIX,bydhaiyang.com
+DOMAIN-SUFFIX,bydit.com
+DOMAIN-SUFFIX,bydmax.com
+DOMAIN-SUFFIX,bydoceanauto.com
+DOMAIN-SUFFIX,bydpcic.com
+DOMAIN-SUFFIX,bydq.com
 DOMAIN-KEYWORD,mijia
 
 # Apple 新增域名补充（官方更新遗漏）
