@@ -31,6 +31,7 @@ DOMAIN-SUFFIX,bybit.com
 DOMAIN-SUFFIX,bycsi.com
 DOMAIN-SUFFIX,bytick.com
 DOMAIN-SUFFIX,bitget.com
+DOMAIN-SUFFIX,bitget.site
 DOMAIN-SUFFIX,bitgetapp.com
 DOMAIN-SUFFIX,gate.io
 DOMAIN-SUFFIX,gateio.ws
@@ -103,6 +104,7 @@ DOMAIN-SUFFIX,bullx.io
 DOMAIN-SUFFIX,axiom.trade
 DOMAIN-SUFFIX,fragment.com
 DOMAIN-SUFFIX,ton.org
+DOMAIN-SUFFIX,toncenter.com
 
 # 行情数据、区块链浏览器与 RPC 节点
 DOMAIN-SUFFIX,coingecko.com

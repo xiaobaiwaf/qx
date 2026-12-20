@@ -26,6 +26,18 @@ DOMAIN-SUFFIX,alkalimakersuite-pa.clients6.google.com
 DOMAIN-SUFFIX,aisandbox-pa.googleapis.com
 DOMAIN-SUFFIX,aicode.googleapis.com
 DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com
+DOMAIN-SUFFIX,ai.studio
+DOMAIN-SUFFIX,antigravity-unleash.goog
+DOMAIN-SUFFIX,antigravity.google.com
+DOMAIN-SUFFIX,g.ai
+DOMAIN-SUFFIX,gemma.ai
+DOMAIN-SUFFIX,flow.google.com
+DOMAIN-SUFFIX,labs.google.com
+DOMAIN-SUFFIX,notebook.google.com
+DOMAIN-SUFFIX,aida.googleapis.com
+DOMAIN-SUFFIX,geller-pa.googleapis.com
+DOMAIN-SUFFIX,labstailwind.pa.googleapis.com
+DOMAIN-SUFFIX,gemini.gstatic.com
 
 # Google Play 与基础服务优先例外（防国内规则误分流）
 DOMAIN-SUFFIX,googleapis.cn
@@ -45,9 +57,27 @@ DOMAIN-SUFFIX,gvt3.com
 DOMAIN-SUFFIX,xn--ngstr-lra8j.com
 DOMAIN-SUFFIX,1e100.net
 DOMAIN-SUFFIX,recaptcha.net
+DOMAIN-SUFFIX,firebase.com
+DOMAIN-SUFFIX,firebase.dev
+DOMAIN-SUFFIX,firebase.io
 DOMAIN-SUFFIX,firebaseio.com
 DOMAIN-SUFFIX,firebaseapp.com
 DOMAIN-SUFFIX,appspot.com
+DOMAIN-SUFFIX,idx.dev
+DOMAIN-SUFFIX,kaggle.net
+DOMAIN-SUFFIX,kaggleusercontent.com
+DOMAIN-SUFFIX,openxla.org
+DOMAIN-SUFFIX,pub.dev
+DOMAIN-SUFFIX,fitbit.com
+DOMAIN-SUFFIX,tenor.com
+DOMAIN-SUFFIX,googlezip.net
+DOMAIN-SUFFIX,actifio.com
+DOMAIN-SUFFIX,docs.new
+DOMAIN-SUFFIX,sheets.new
+DOMAIN-SUFFIX,slides.new
+DOMAIN-SUFFIX,get.new
+DOMAIN-SUFFIX,whats.new
+DOMAIN-SUFFIX,get.rsvp
 
 # Google 官方 AS15169 核心 IPv4/IPv6 段（防客户端裸 IP 直连漏出）
 IP-CIDR,64.233.160.0/19,no-resolve
