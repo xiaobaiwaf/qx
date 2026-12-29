@@ -184,3 +184,9 @@ DOMAIN-SUFFIX,lovart.ai
 DOMAIN-SUFFIX,youmind.ai
 DOMAIN-SUFFIX,youmind.com
 DOMAIN-SUFFIX,youmind.site
+
+# 每日同步补充（OpenAI / Claude / xAI / Perplexity / AI 编程上游新增）
+DOMAIN-SUFFIX,o207216.ingest.sentry.io
+DOMAIN-SUFFIX,o207216.ingest.us.sentry.io
+DOMAIN-SUFFIX,o33249.ingest.sentry.io
+DOMAIN-SUFFIX,o33249.ingest.us.sentry.io

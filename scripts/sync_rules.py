@@ -295,7 +295,7 @@ def main() -> int:
     write_if_changed(ROOT / "google-extra.list", google_extra_text)
 
     # 2. ai-extra.list (custom + missing openai/anthropic/xai/perplexity/cursor/windsurf not in 666_openai)
-    o666 = parse_classical(data["666_openai"])
+    o666 = filter_rules(parse_classical(data["666_openai"]), exclude_cn=True, exclude_domains={"sentry.io"})
     ai_candidates = []
     for src, noisy in (
         ("meta_openai", OPENAI_NOISY_EXACT),
