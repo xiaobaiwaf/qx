@@ -22,6 +22,12 @@ URLS = {
     "meta_anthropic": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list",
     "meta_xai": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xai.list",
     "meta_perplexity": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/perplexity.list",
+    "meta_cursor": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cursor.list",
+    "meta_windsurf": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/windsurf.list",
+    "meta_youtube": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.list",
+    "meta_twitch": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.list",
+    "meta_instagram": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.list",
+    "meta_steamcn": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.list",
     "meta_crypto": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list",
     "meta_pikpak": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.list",
     "meta_github": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.list",
@@ -82,17 +88,36 @@ def parse_geosite_domains(text: str) -> list[str]:
     doms: list[str] = []
     for line in text.splitlines():
         s = line.strip()
-        if not s or s.startswith("#") or s.startswith(";"):
+        if not s or s.startswith("#") or s.startswith(";") or s.startswith("regexp:"):
             continue
         if "," in s:
             parts = [p.strip() for p in s.split(",")]
             if parts[0].upper() in ("DOMAIN", "DOMAIN-SUFFIX"):
                 doms.append(parts[1].lower())
         else:
-            d = s.lstrip("+.").lower()
+            d = s.removeprefix("full:").lstrip("+.").lower()
             if "." in d and " " not in d and ":" not in d:
                 doms.append(d)
     return doms
+
+
+def parse_geosite_rules(text: str) -> list[tuple[str, str, str]]:
+    rules: list[tuple[str, str, str]] = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#") or s.startswith(";") or s.startswith("regexp:"):
+            continue
+        if "," in s:
+            rules.extend(parse_classical(s))
+        elif s.startswith("+."):
+            d = s[2:].strip().lower()
+            if "." in d and " " not in d and ":" not in d:
+                rules.append(("DOMAIN-SUFFIX", d, f"DOMAIN-SUFFIX,{d}"))
+        else:
+            d = s.removeprefix("full:").strip().lower()
+            if "." in d and " " not in d and ":" not in d:
+                rules.append(("DOMAIN", d, f"DOMAIN,{d}"))
+    return rules
 
 
 def is_covered(domain: str, suffixes: set[str], exacts: set[str], keywords: set[str]) -> bool:
@@ -215,7 +240,7 @@ def main() -> int:
     yt_s, yt_e, yt_k = coverage_sets(yt_rules)
     google_candidates = []
     for d in sorted(set(parse_geosite_domains(data["meta_gemini"]) + parse_geosite_domains(data["meta_google"]))):
-        if any(sub in d for sub in GOOGLE_EXCLUDE_SUBSTR) or d in GOOGLE_NOISY_EXACT:
+        if d.endswith(".cn") or any(sub in d for sub in GOOGLE_EXCLUDE_SUBSTR) or d in GOOGLE_NOISY_EXACT:
             continue
         if is_covered(d, yt_s, yt_e, yt_k):
             continue
@@ -236,8 +261,10 @@ def main() -> int:
         + parse_geosite_domains(data["meta_anthropic"])
         + parse_geosite_domains(data["meta_xai"])
         + parse_geosite_domains(data["meta_perplexity"])
+        + parse_geosite_domains(data["meta_cursor"])
+        + parse_geosite_domains(data["meta_windsurf"])
     )):
-        if d in OPENAI_NOISY_EXACT or d in ANTHROPIC_NOISY_EXACT:
+        if d.endswith(".cn") or d in OPENAI_NOISY_EXACT or d in ANTHROPIC_NOISY_EXACT:
             continue
         ai_candidates.append(d)
     ai_extra_text = render_with_custom_header(
@@ -285,6 +312,7 @@ def main() -> int:
         parse_geosite_domains(data["meta_douyin"])
         + parse_geosite_domains(data["meta_ctrip"])
         + parse_geosite_domains(data["meta_apple"])
+        + parse_geosite_domains(data["meta_steamcn"])
     ))
     direct_extra_text = render_with_custom_header(
         CUSTOM / "direct-extra.list",
@@ -316,8 +344,13 @@ def main() -> int:
             parse_classical((CUSTOM / "emby.list").read_text(encoding="utf-8")) + parse_classical(data["bm7_emby"]),
         ),
         "youtube.list": (
-            "# 合并规则集：流媒体视频（YouTube + Twitch + Instagram）",
-            yt_rules + parse_classical(data["qh_twitch"]) + parse_classical(data["666_instagram"]),
+            "# 合并规则集：流媒体视频（YouTube + Twitch + Instagram + MetaCubeX 新增）",
+            yt_rules
+            + parse_classical(data["qh_twitch"])
+            + parse_classical(data["666_instagram"])
+            + parse_geosite_rules(data["meta_youtube"])
+            + parse_geosite_rules(data["meta_twitch"])
+            + parse_geosite_rules(data["meta_instagram"]),
         ),
         "pt.list": (
             "# 合并规则集：PT 站点与 Tracker",

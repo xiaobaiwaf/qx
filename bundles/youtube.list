@@ -1,4 +1,4 @@
-# 合并规则集：流媒体视频（YouTube + Twitch + Instagram）
+# 合并规则集：流媒体视频（YouTube + Twitch + Instagram + MetaCubeX 新增）
 DOMAIN,yt3.googleusercontent.com
 DOMAIN-SUFFIX,ggpht.cn
 DOMAIN-SUFFIX,ggpht.com
@@ -284,3 +284,18 @@ DOMAIN-SUFFIX,onlineinstagram.com
 DOMAIN-SUFFIX,theinstagramhack.com
 DOMAIN-SUFFIX,web-instagram.net
 DOMAIN-SUFFIX,wwwinstagram.com
+DOMAIN-SUFFIX,youtube.co.it
+DOMAIN-SUFFIX,youtube.co.me
+DOMAIN-SUFFIX,youtube.co.ni
+DOMAIN-SUFFIX,youtube.co.nl
+DOMAIN-SUFFIX,youtube.co.rs
+DOMAIN-SUFFIX,youtube.com.cy
+DOMAIN-SUFFIX,youtube.com.kh
+DOMAIN-SUFFIX,youtube.ec
+DOMAIN-SUFFIX,youtube.hn
+DOMAIN-SUFFIX,youtube.id
+DOMAIN-SUFFIX,youtube.li
+DOMAIN-SUFFIX,youtubebrandcast.com
+DOMAIN-SUFFIX,youtubemusic.com
+DOMAIN-SUFFIX,youtubetv.com
+DOMAIN,jnn-pa.googleapis.com
