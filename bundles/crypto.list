@@ -1,4 +1,4 @@
-# 合并规则集：加密货币（crypto-extra + QuixoticHeart/crypto + MetaCubeX 新增）
+# 独立规则集：加密货币（crypto-extra + QuixoticHeart/crypto + MetaCubeX 新增）
 DOMAIN-SUFFIX,binance.com
 DOMAIN-SUFFIX,binance.info
 DOMAIN-SUFFIX,binance.me

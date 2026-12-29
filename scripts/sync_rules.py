@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Daily rule-set synchronizer and bundle builder for xiaobaiwaf/qx."""
+"""Daily rule-set synchronizer and per-app bundle builder for xiaobaiwaf/qx."""
 
 from __future__ import annotations
 
-import os
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import urllib.request
 from pathlib import Path
@@ -25,8 +25,11 @@ URLS = {
     "meta_cursor": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cursor.list",
     "meta_windsurf": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/windsurf.list",
     "meta_youtube": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.list",
-    "meta_twitch": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.list",
-    "meta_instagram": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.list",
+    "meta_spotify": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.list",
+    "meta_netflix": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.list",
+    "meta_telegram": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.list",
+    "meta_twitter": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.list",
+    "meta_paypal": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.list",
     "meta_steamcn": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.list",
     "meta_crypto": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list",
     "meta_pikpak": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.list",
@@ -35,12 +38,17 @@ URLS = {
     "meta_ctrip": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ctrip.list",
     "meta_apple": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.list",
     "666_openai": "https://raw.githubusercontent.com/666OS/rules/release/surge/OpenAI.txt",
+    "666_netflix": "https://raw.githubusercontent.com/666OS/rules/release/surge/Netflix.txt",
     "666_instagram": "https://raw.githubusercontent.com/666OS/rules/release/surge/Instagram.txt",
     "qh_crypto": "https://raw.githubusercontent.com/QuixoticHeart/rule-set/refs/heads/ruleset/surge/crypto.list",
     "qh_youtube": "https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/surge/youtube.list",
     "qh_twitch": "https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/surge/twitch.list",
     "bm7_google": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Google/Google.list",
     "bm7_emby": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Emby/Emby.list",
+    "bm7_spotify": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Spotify/Spotify.list",
+    "bm7_telegram": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Telegram/Telegram.list",
+    "bm7_twitter": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Twitter/Twitter.list",
+    "bm7_paypal": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/PayPal/PayPal.list",
     "bm7_steamcn": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/SteamCN/SteamCN.list",
     "bm7_douyin": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/DouYin/DouYin.list",
     "bm7_xiecheng": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/XieCheng/XieCheng.list",
@@ -52,6 +60,12 @@ GOOGLE_EXCLUDE_SUBSTR = ("googlevideo", "ggpht", "youtube", "ytimg", "doubleclic
 GOOGLE_NOISY_EXACT = {"haplorrhini.com", "hey.boo", "new.day"}
 ANTHROPIC_NOISY_EXACT = {"http-intake.logs.us5.datadoghq.com", "o1158394.ingest.us.sentry.io"}
 OPENAI_NOISY_EXACT = {"browser-intake-datadoghq.com"}
+TWITTER_AI_EXCLUDE = {"grok.com", "x.ai"}
+TELEGRAM_EXTRA_CIDRS = [
+    ("IP-CIDR", "91.105.192.0/23", "IP-CIDR,91.105.192.0/23,no-resolve"),
+    ("IP-CIDR", "95.161.64.0/20", "IP-CIDR,95.161.64.0/20,no-resolve"),
+    ("IP-CIDR", "185.76.151.0/24", "IP-CIDR,185.76.151.0/24,no-resolve"),
+]
 
 
 def fetch(url: str) -> str:
@@ -101,23 +115,43 @@ def parse_geosite_domains(text: str) -> list[str]:
     return doms
 
 
-def parse_geosite_rules(text: str) -> list[tuple[str, str, str]]:
+def parse_geosite_rules(text: str, exclude_cn: bool = True) -> list[tuple[str, str, str]]:
     rules: list[tuple[str, str, str]] = []
     for line in text.splitlines():
         s = line.strip()
         if not s or s.startswith("#") or s.startswith(";") or s.startswith("regexp:"):
             continue
         if "," in s:
-            rules.extend(parse_classical(s))
+            for t, v, raw in parse_classical(s):
+                if exclude_cn and t in ("DOMAIN", "DOMAIN-SUFFIX") and v.endswith(".cn"):
+                    continue
+                rules.append((t, v, raw))
         elif s.startswith("+."):
             d = s[2:].strip().lower()
-            if "." in d and " " not in d and ":" not in d:
+            if "." in d and " " not in d and ":" not in d and not (exclude_cn and d.endswith(".cn")):
                 rules.append(("DOMAIN-SUFFIX", d, f"DOMAIN-SUFFIX,{d}"))
         else:
             d = s.removeprefix("full:").strip().lower()
-            if "." in d and " " not in d and ":" not in d:
+            if "." in d and " " not in d and ":" not in d and not (exclude_cn and d.endswith(".cn")):
                 rules.append(("DOMAIN", d, f"DOMAIN,{d}"))
     return rules
+
+
+def filter_rules(
+    rules: list[tuple[str, str, str]],
+    exclude_cn: bool = False,
+    exclude_domains: set[str] | None = None,
+) -> list[tuple[str, str, str]]:
+    excl = exclude_domains or set()
+    out: list[tuple[str, str, str]] = []
+    for t, v, raw in rules:
+        if t in ("DOMAIN", "DOMAIN-SUFFIX"):
+            if exclude_cn and v.endswith(".cn"):
+                continue
+            if v in excl or any(v.endswith("." + e) for e in excl):
+                continue
+        out.append((t, v, raw))
+    return out
 
 
 def is_covered(domain: str, suffixes: set[str], exacts: set[str], keywords: set[str]) -> bool:
@@ -137,7 +171,6 @@ def coverage_sets(rules: list[tuple[str, str, str]]) -> tuple[set[str], set[str]
 
 
 def dedup_rules(rules: list[tuple[str, str, str]], keep_exact_under_keyword: bool = True) -> list[str]:
-    # Preserve order, drop exact duplicates and subdomain rules already covered by a parent DOMAIN-SUFFIX in the same list.
     suffixes = {v for t, v, _ in rules if t == "DOMAIN-SUFFIX"}
     keywords = {v for t, v, _ in rules if t == "DOMAIN-KEYWORD"}
     seen: set[tuple[str, str]] = set()
@@ -157,7 +190,12 @@ def dedup_rules(rules: list[tuple[str, str, str]], keep_exact_under_keyword: boo
     return out
 
 
-def render_with_custom_header(custom_path: Path, extra_section_title: str, extra_lines: list[str], extra_rules: list[tuple[str, str, str]] | None = None) -> str:
+def render_with_custom_header(
+    custom_path: Path,
+    extra_section_title: str,
+    extra_lines: list[str],
+    extra_rules: list[tuple[str, str, str]] | None = None,
+) -> str:
     custom_text = custom_path.read_text(encoding="utf-8")
     custom_rules = parse_classical(custom_text)
     suf, exa, kw = coverage_sets(custom_rules)
@@ -167,7 +205,6 @@ def render_with_custom_header(custom_path: Path, extra_section_title: str, extra
         exa |= e2
         kw |= k2
 
-    # Clean redundant lines inside custom text when deduplicating against itself
     cleaned_custom: list[str] = []
     own_suffixes = {v for t, v, _ in custom_rules if t == "DOMAIN-SUFFIX"}
     seen_own: set[tuple[str, str]] = set()
@@ -194,7 +231,6 @@ def render_with_custom_header(custom_path: Path, extra_section_title: str, extra
     new_additions: list[str] = []
     added_seen: set[str] = set()
     for item in extra_lines:
-        # item may be plain domain or classical rule
         if "," in item:
             t, v, raw = parse_classical(item)[0]
             if (t == "DOMAIN" and is_covered(v, suf, exa, kw)) or (t == "DOMAIN-SUFFIX" and is_covered(v, suf, set(), kw)):
@@ -232,11 +268,16 @@ def write_if_changed(path: Path, content: str) -> None:
 
 
 def main() -> int:
-    data = {k: fetch(u) for k, u in URLS.items()}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        keys = list(URLS.keys())
+        vals = list(pool.map(fetch, URLS.values()))
+        data = dict(zip(keys, vals))
 
     # 1. google-extra.list (custom + missing google/google-gemini not in bm7_google and not youtube/cn-ads)
     bm7_google = parse_classical(data["bm7_google"])
-    yt_rules = parse_classical(data["qh_youtube"])
+    yt_rules = [("DOMAIN", "jnn-pa.googleapis.com", "DOMAIN,jnn-pa.googleapis.com")] + filter_rules(
+        parse_classical(data["qh_youtube"]), exclude_cn=True
+    )
     yt_s, yt_e, yt_k = coverage_sets(yt_rules)
     google_candidates = []
     for d in sorted(set(parse_geosite_domains(data["meta_gemini"]) + parse_geosite_domains(data["meta_google"]))):
@@ -253,23 +294,24 @@ def main() -> int:
     )
     write_if_changed(ROOT / "google-extra.list", google_extra_text)
 
-    # 2. ai-extra.list (custom + MetaCubeX openai/anthropic/xai/perplexity not in 666_openai)
+    # 2. ai-extra.list (custom + missing openai/anthropic/xai/perplexity/cursor/windsurf not in 666_openai)
     o666 = parse_classical(data["666_openai"])
     ai_candidates = []
-    for d in sorted(set(
-        parse_geosite_domains(data["meta_openai"])
-        + parse_geosite_domains(data["meta_anthropic"])
-        + parse_geosite_domains(data["meta_xai"])
-        + parse_geosite_domains(data["meta_perplexity"])
-        + parse_geosite_domains(data["meta_cursor"])
-        + parse_geosite_domains(data["meta_windsurf"])
-    )):
-        if d.endswith(".cn") or d in OPENAI_NOISY_EXACT or d in ANTHROPIC_NOISY_EXACT:
-            continue
-        ai_candidates.append(d)
+    for src, noisy in (
+        ("meta_openai", OPENAI_NOISY_EXACT),
+        ("meta_anthropic", ANTHROPIC_NOISY_EXACT),
+        ("meta_xai", set()),
+        ("meta_perplexity", set()),
+        ("meta_cursor", set()),
+        ("meta_windsurf", set()),
+    ):
+        for d in sorted(set(parse_geosite_domains(data[src]))):
+            if d in noisy or d.endswith(".cn"):
+                continue
+            ai_candidates.append(d)
     ai_extra_text = render_with_custom_header(
         CUSTOM / "ai-extra.list",
-        "每日同步补充（OpenAI / Claude / xAI / Perplexity 上游新增）",
+        "每日同步补充（OpenAI / Claude / xAI / Perplexity / AI 编程上游新增）",
         ai_candidates,
         extra_rules=o666,
     )
@@ -280,7 +322,7 @@ def main() -> int:
     crypto_extra_text = render_with_custom_header(
         CUSTOM / "crypto-extra.list",
         "每日同步补充（Crypto 上游新增）",
-        sorted(set(parse_geosite_domains(data["meta_crypto"]))),
+        [d for d in sorted(set(parse_geosite_domains(data["meta_crypto"]))) if not d.endswith(".cn")],
         extra_rules=qh_crypto,
     )
     write_if_changed(ROOT / "crypto-extra.list", crypto_extra_text)
@@ -289,19 +331,27 @@ def main() -> int:
     pikpak_text = render_with_custom_header(
         CUSTOM / "pikpak.list",
         "每日同步补充（PikPak 上游新增）",
-        sorted(set(parse_geosite_domains(data["meta_pikpak"]))),
+        [d for d in sorted(set(parse_geosite_domains(data["meta_pikpak"]))) if not d.endswith(".cn")],
     )
     write_if_changed(ROOT / "pikpak.list", pikpak_text)
 
-    # 5. proxy-extra.list (custom + MetaCubeX github)
+    # 5. proxy-extra.list (custom + GitHub + real Twitch/Instagram production domains routed to default proxy)
+    proxy_candidates = [
+        d for d in sorted(set(
+            parse_geosite_domains(data["meta_github"])
+            + parse_geosite_domains(data["qh_twitch"])
+            + parse_geosite_domains(data["666_instagram"])
+        ))
+        if not d.endswith(".cn")
+    ]
     proxy_extra_text = render_with_custom_header(
         CUSTOM / "proxy-extra.list",
-        "每日同步补充（GitHub / 开发生态上游新增）",
-        sorted(set(parse_geosite_domains(data["meta_github"]))),
+        "每日同步补充（GitHub / Twitch / Instagram 等默认代理上游新增）",
+        proxy_candidates,
     )
     write_if_changed(ROOT / "proxy-extra.list", proxy_extra_text)
 
-    # 6. direct-extra.list (custom + MetaCubeX douyin/ctrip/apple not in bm7_cn/douyin/xiecheng/apple)
+    # 6. direct-extra.list (custom + MetaCubeX douyin/ctrip/apple/steam@cn not in bm7_cn/douyin/xiecheng/apple)
     bm7_direct_cov = (
         parse_classical(data["bm7_cn"])
         + parse_classical(data["bm7_douyin"])
@@ -316,7 +366,7 @@ def main() -> int:
     ))
     direct_extra_text = render_with_custom_header(
         CUSTOM / "direct-extra.list",
-        "每日同步补充（抖音 / 携程 / Apple 国内直连上游新增）",
+        "每日同步补充（抖音 / 携程 / Apple / SteamCN 国内直连上游新增）",
         direct_candidates,
         extra_rules=bm7_direct_cov,
     )
@@ -329,36 +379,66 @@ def main() -> int:
     write_if_changed(ROOT / "PT.text", (CUSTOM / "pt.list").read_text(encoding="utf-8"))
     write_if_changed(ROOT / "emby.text", (CUSTOM / "emby.list").read_text(encoding="utf-8"))
 
-    # 8. Build consolidated daily bundles (universal rules only: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, IP-CIDR, IP-CIDR6)
+    # 8. Build dedicated per-app bundles (universal rules only: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, IP-CIDR, IP-CIDR6)
     bundle_specs = {
         "ai.list": (
-            "# 合并规则集：AI（ai-extra + 666OS/OpenAI + MetaCubeX 新增）",
+            "# 独立规则集：AI 服务（OpenAI / Claude / Grok / Perplexity / AI 编程）",
             parse_classical(ai_extra_text) + o666,
         ),
-        "crypto.list": (
-            "# 合并规则集：加密货币（crypto-extra + QuixoticHeart/crypto + MetaCubeX 新增）",
-            parse_classical(crypto_extra_text) + qh_crypto,
+        "youtube.list": (
+            "# 独立规则集：YouTube（仅含 YouTube / YouTube Music / 播放鉴权域名）",
+            yt_rules + parse_geosite_rules(data["meta_youtube"]),
+        ),
+        "spotify.list": (
+            "# 独立规则集：Spotify（blackmatrix7/Spotify + MetaCubeX/spotify）",
+            filter_rules(parse_classical(data["bm7_spotify"]), exclude_cn=True)
+            + parse_geosite_rules(data["meta_spotify"]),
+        ),
+        "netflix.list": (
+            "# 独立规则集：Netflix（666OS/Netflix + MetaCubeX/netflix，排除 fast.com 测速）",
+            filter_rules(
+                parse_classical(data["666_netflix"]) + parse_geosite_rules(data["meta_netflix"]),
+                exclude_cn=True,
+                exclude_domains={"fast.com"},
+            ),
+        ),
+        "telegram.list": (
+            "# 独立规则集：Telegram（blackmatrix7/Telegram + MetaCubeX/telegram + 官方网段）",
+            parse_classical(data["bm7_telegram"])
+            + parse_geosite_rules(data["meta_telegram"])
+            + TELEGRAM_EXTRA_CIDRS,
+        ),
+        "twitter.list": (
+            "# 独立规则集：Twitter / X（blackmatrix7/Twitter + MetaCubeX/twitter，排除 Grok/xAI）",
+            filter_rules(
+                parse_classical(data["bm7_twitter"]) + parse_geosite_rules(data["meta_twitter"]),
+                exclude_cn=True,
+                exclude_domains=TWITTER_AI_EXCLUDE,
+            ),
+        ),
+        "paypal.list": (
+            "# 独立规则集：PayPal（blackmatrix7/PayPal + MetaCubeX/paypal）",
+            filter_rules(
+                parse_classical(data["bm7_paypal"]) + parse_geosite_rules(data["meta_paypal"]),
+                exclude_cn=True,
+            ),
         ),
         "emby.list": (
-            "# 合并规则集：Emby（自定义 Emby + blackmatrix7/Emby）",
-            parse_classical((CUSTOM / "emby.list").read_text(encoding="utf-8")) + parse_classical(data["bm7_emby"]),
+            "# 独立规则集：Emby（自定义 Emby + blackmatrix7/Emby）",
+            parse_classical((CUSTOM / "emby.list").read_text(encoding="utf-8"))
+            + parse_classical(data["bm7_emby"]),
         ),
-        "youtube.list": (
-            "# 合并规则集：流媒体视频（YouTube + Twitch + Instagram + MetaCubeX 新增）",
-            yt_rules
-            + parse_classical(data["qh_twitch"])
-            + parse_classical(data["666_instagram"])
-            + parse_geosite_rules(data["meta_youtube"])
-            + parse_geosite_rules(data["meta_twitch"])
-            + parse_geosite_rules(data["meta_instagram"]),
+        "crypto.list": (
+            "# 独立规则集：加密货币（crypto-extra + QuixoticHeart/crypto + MetaCubeX 新增）",
+            parse_classical(crypto_extra_text) + qh_crypto,
         ),
         "pt.list": (
-            "# 合并规则集：PT 站点与 Tracker",
+            "# 独立规则集：PT 站点与 Tracker",
             parse_classical((CUSTOM / "pt.list").read_text(encoding="utf-8"))
             + parse_classical((CUSTOM / "Tracker.text").read_text(encoding="utf-8")),
         ),
         "direct.list": (
-            "# 合并规则集：国内补充直连（direct-extra + 学术 + SteamCN + DouYin + XieCheng + 上游补充）",
+            "# 国内补充直连规则集（direct-extra + 学术 + SteamCN + 抖音 + 携程）",
             parse_classical(direct_extra_text)
             + parse_classical((CUSTOM / "xueshu.text").read_text(encoding="utf-8"))
             + parse_classical(data["bm7_steamcn"])

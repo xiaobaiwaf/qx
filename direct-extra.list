@@ -68,7 +68,7 @@ DOMAIN-SUFFIX,tripcdn.cn
 DOMAIN-SUFFIX,qunarcdn.com
 DOMAIN-SUFFIX,qunaer.com
 
-# 每日同步补充（抖音 / 携程 / Apple 国内直连上游新增）
+# 每日同步补充（抖音 / 携程 / Apple / SteamCN 国内直连上游新增）
 DOMAIN-SUFFIX,activity-wbsj.com
 DOMAIN-SUFFIX,aihst8.com
 DOMAIN-SUFFIX,alibaba.cdn.steampipe.steamcontent.com

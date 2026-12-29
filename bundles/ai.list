@@ -1,4 +1,4 @@
-# 合并规则集：AI（ai-extra + 666OS/OpenAI + MetaCubeX 新增）
+# 独立规则集：AI 服务（OpenAI / Claude / Grok / Perplexity / AI 编程）
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,openai.com
 DOMAIN-SUFFIX,sora.com
@@ -75,6 +75,7 @@ DOMAIN-SUFFIX,v0.dev
 DOMAIN-SUFFIX,v0.app
 DOMAIN-SUFFIX,chorus.sh
 DOMAIN-SUFFIX,trae.ai
+DOMAIN,trae-api-sg.mchost.guru
 DOMAIN-SUFFIX,marscode.com
 DOMAIN-SUFFIX,devin.ai
 DOMAIN-SUFFIX,zed.dev

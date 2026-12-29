@@ -1,4 +1,4 @@
-# 合并规则集：PT 站点与 Tracker
+# 独立规则集：PT 站点与 Tracker
 DOMAIN-SUFFIX,1ptba.com
 DOMAIN-SUFFIX,52pt.site
 DOMAIN-SUFFIX,agsvpt.com

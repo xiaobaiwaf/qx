@@ -1,4 +1,4 @@
-# 合并规则集：国内补充直连（direct-extra + 学术 + SteamCN + DouYin + XieCheng + 上游补充）
+# 国内补充直连规则集（direct-extra + 学术 + SteamCN + 抖音 + 携程）
 DOMAIN-SUFFIX,163music.com
 DOMAIN-SUFFIX,anfutong.com
 DOMAIN-SUFFIX,kurobbs.com

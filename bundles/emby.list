@@ -1,4 +1,4 @@
-# 合并规则集：Emby（自定义 Emby + blackmatrix7/Emby）
+# 独立规则集：Emby（自定义 Emby + blackmatrix7/Emby）
 DOMAIN-SUFFIX,emby.610114.xyz
 DOMAIN-SUFFIX,mp.610114.xyz
 DOMAIN-SUFFIX,qb.610114.xyz
