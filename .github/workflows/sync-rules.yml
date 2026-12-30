@@ -2,8 +2,8 @@ name: Daily Sync Rulesets
 
 on:
   schedule:
-    # 每日北京时间 06:00（UTC 22:00）自动同步上游规则并重新打包合并规则集
-    - cron: "0 22 * * *"
+    # 每日北京时间 05:23（UTC 21:23，避开整点队列拥堵丢任务）自动同步上游规则并打包独立规则集
+    - cron: "23 21 * * *"
   workflow_dispatch:
 
 permissions:
